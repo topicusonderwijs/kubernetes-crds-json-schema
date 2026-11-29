@@ -1,5 +1,5 @@
 {
-  "description": "TraefikService is the CRD implementation of a Traefik Service.\nTraefikService object allows to:\n- Apply weight to Services on load-balancing\n- Mirror traffic on services\nMore info: https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/kubernetes/crd/http/traefikservice/",
+  "description": "TraefikService is the CRD implementation of a Traefik Service.\nTraefikService object allows to:\n- Apply weight to Services on load-balancing\n- Mirror traffic on services\nMore info: https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/kubernetes/crd/http/traefikservice/",
   "properties": {
     "apiVersion": {
       "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
@@ -227,7 +227,7 @@
                   "type": "string"
                 },
                 "sticky": {
-                  "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
+                  "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
                   "properties": {
                     "cookie": {
                       "description": "Cookie defines the sticky cookie configuration.",
@@ -489,7 +489,7 @@
                   "type": "string"
                 },
                 "sticky": {
-                  "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
+                  "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
                   "properties": {
                     "cookie": {
                       "description": "Cookie defines the sticky cookie configuration.",
@@ -765,7 +765,7 @@
                     "type": "string"
                   },
                   "sticky": {
-                    "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
+                    "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
                     "properties": {
                       "cookie": {
                         "description": "Cookie defines the sticky cookie configuration.",
@@ -1163,7 +1163,7 @@
                     "type": "string"
                   },
                   "sticky": {
-                    "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
+                    "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
                     "properties": {
                       "cookie": {
                         "description": "Cookie defines the sticky cookie configuration.",
@@ -1312,7 +1312,7 @@
               "type": "string"
             },
             "sticky": {
-              "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
+              "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
               "properties": {
                 "cookie": {
                   "description": "Cookie defines the sticky cookie configuration.",
@@ -1371,6 +1371,10 @@
                 "RoundRobin"
               ],
               "type": "string"
+            },
+            "streamBody": {
+              "description": "StreamBody defines whether the request body is streamed to the mirrors while the main service reads it,\ninstead of being buffered in memory before reaching the main service.\nA mirror reading the body too slowly is aborted, so that it never slows the main request down.\nIt has no effect when MirrorBody is false, and cannot be used with MaxBodySize.\nDefault value is false.",
+              "type": "boolean"
             },
             "weight": {
               "description": "Weight defines the weight and should only be specified when Name references a TraefikService object\n(and to be precise, one that embeds a Weighted Round Robin).",
@@ -1579,7 +1583,7 @@
                     "type": "string"
                   },
                   "sticky": {
-                    "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
+                    "description": "Sticky defines the sticky sessions configuration.\nMore info: https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/http/load-balancing/service/#sticky-sessions",
                     "properties": {
                       "cookie": {
                         "description": "Cookie defines the sticky cookie configuration.",
@@ -1654,7 +1658,7 @@
               "type": "array"
             },
             "sticky": {
-              "description": "Sticky defines whether sticky sessions are enabled.\nMore info: https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/kubernetes/crd/http/traefikservice/#stickiness-and-load-balancing",
+              "description": "Sticky defines whether sticky sessions are enabled.\nMore info: https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/kubernetes/crd/http/traefikservice/#stickiness-and-load-balancing",
               "properties": {
                 "cookie": {
                   "description": "Cookie defines the sticky cookie configuration.",
