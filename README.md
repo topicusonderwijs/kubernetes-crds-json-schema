@@ -13,6 +13,7 @@
 - Redis Operator (by Opstree Solutions)
 - Traefik
 - Trident
+- Tyk Operator
 
 ## Usage with Kubeconform
 ```

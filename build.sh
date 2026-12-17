@@ -64,6 +64,7 @@ schemas+=( "https://raw.githubusercontent.com/prometheus-community/helm-charts/$
 schemas+=( "https://raw.githubusercontent.com/prometheus-community/helm-charts/$(get_latest_release "prometheus-community/helm-charts" "kube-prometheus-stack")/charts/kube-prometheus-stack/charts/crds/crds/crd-probes.yaml" )
 schemas+=( "https://raw.githubusercontent.com/prometheus-community/helm-charts/$(get_latest_release "prometheus-community/helm-charts" "kube-prometheus-stack")/charts/kube-prometheus-stack/charts/crds/crds/crd-servicemonitors.yaml" )
 schemas+=( "https://raw.githubusercontent.com/OT-CONTAINER-KIT/redis-operator/$(get_latest_release "OT-CONTAINER-KIT/redis-operator")/charts/redis-operator/crds/crds.yaml" )
+schemas+=( "https://raw.githubusercontent.com/TykTechnologies/tyk-charts/$(get_latest_release "TykTechnologies/tyk-charts")/components/tyk-operator/crds/crds.yaml" )
 schemas+=( "https://raw.githubusercontent.com/traefik/traefik/$(get_latest_release "traefik/traefik")/integration/fixtures/k8s/01-traefik-crd.yml" )
 trident_tag=$(get_latest_release "NetApp/trident")
 schemas+=( "https://raw.githubusercontent.com/NetApp/trident/$trident_tag/helm/trident-operator/crds/tridentorchestrators.yaml" )
