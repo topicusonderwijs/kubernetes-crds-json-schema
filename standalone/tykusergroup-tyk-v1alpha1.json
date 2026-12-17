@@ -1,0 +1,118 @@
+{
+  "description": "TykUserGroup is the Schema for the tykusergroups API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "TykUserGroupSpec defines the desired state of TykUserGroup.\n\nA TykUserGroup is a declarative, org-scoped Dashboard user group: a shared RBAC\npermission set (user_permissions) that Dashboard users are grouped under, and\nthat TIB profiles / API ownership reference by id. It is Pro/Dashboard-only (the\nGateway has no /usergroups API). It carries NO secret material \u2014 its whole\npayload is a name, description, active flag and an RBAC permission map.",
+      "properties": {
+        "active": {
+          "default": true,
+          "description": "Active enables the group. Defaults to true.",
+          "type": "boolean"
+        },
+        "contextRef": {
+          "description": "Context specifies namespace/name of the OperatorContext used for reconciling\nthis group. It defaults to the group's own namespace; an OperatorContext in\nanother namespace may only be referenced when it opts in with the label\ntyk.tyk.io/allow-cross-namespace: \"true\". The reference is immutable; create\na new group to target another backend context.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "description": {
+          "description": "Description is free text stored on the group. The operator also stamps a\nUID-bound, random-token ownership marker here; the user text is preserved.",
+          "type": "string"
+        },
+        "groupID": {
+          "description": "GroupID optionally adopts/imports a pre-existing group by its 24-hex Mongo id\n(requires the tyk.tyk.io/adopt annotation). When empty the operator derives a\ndeterministic id from the CR identity (design D1).",
+          "pattern": "^[a-f0-9]{24}$",
+          "type": "string"
+        },
+        "name": {
+          "description": "GroupName is the human-readable group name stored on the group. Defaults to\nthe CR name when empty.",
+          "type": "string"
+        },
+        "passwordMaxDays": {
+          "description": "PasswordMaxDays is the per-group password expiry in days (0 = none).",
+          "type": "integer"
+        },
+        "userPermissions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "UserPermissions is the RBAC grant map (maps to user_permissions). Keys are Tyk\nObjectGroups (apis, keys, policies, certs, hooks, analytics, users,\nuser_groups, oauth, portal, system, ...); values are read|write|admin|deny.\nThe keys \"IsAdmin\" and \"ResetPassword\" are rejected (the Dashboard 403s them).",
+          "minProperties": 1,
+          "type": "object"
+        }
+      },
+      "required": [
+        "userPermissions"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "TykUserGroupStatus defines the observed state of TykUserGroup.",
+      "properties": {
+        "id": {
+          "description": "ID is the Mongo _id (24-hex) the group is addressed by in Tyk.",
+          "type": "string"
+        },
+        "latestCRDSpecHash": {
+          "description": "LatestCRDSpecHash is the hash of the normalized desired spec last synced to\nTyk. It excludes the server-owned id/orgID (design D5).",
+          "type": "string"
+        },
+        "latestTransaction": {
+          "description": "LatestTransaction provides status information about the last reconciliation.",
+          "properties": {
+            "error": {
+              "description": "Error corresponds to the error happened on Tyk API level, if any.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Status corresponds to the status of the last transaction.",
+              "type": "string"
+            },
+            "time": {
+              "description": "Time corresponds to the time of last transaction.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": {
+          "description": "Name mirrors the synced group name.",
+          "type": "string"
+        },
+        "orgID": {
+          "description": "OrgID is the org the Dashboard stored the group under (server-assigned).",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "type": "object"
+}

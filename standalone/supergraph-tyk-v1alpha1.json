@@ -1,0 +1,57 @@
+{
+  "description": "SuperGraph is the Schema for the supergraphs API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "SuperGraphSpec defines the desired state of SuperGraph",
+      "properties": {
+        "merged_sdl": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "subgraph_refs": {
+          "items": {
+            "properties": {
+              "name": {
+                "description": "k8s resource name",
+                "type": "string"
+              },
+              "namespace": {
+                "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "subgraph_refs"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "SuperGraphStatus defines the observed state of SuperGraph",
+      "type": "object"
+    }
+  },
+  "type": "object"
+}

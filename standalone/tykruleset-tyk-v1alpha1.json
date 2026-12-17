@@ -1,0 +1,188 @@
+{
+  "description": "TykRuleset is the Schema for the tykrulesets API.",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "properties": {
+        "action": {
+          "default": "none",
+          "description": "Action governs what happens when the Operator finds violations for this ruleset.",
+          "enum": [
+            "none",
+            "warn",
+            "block"
+          ],
+          "type": "string"
+        },
+        "active": {
+          "description": "Active toggles enforcement. Defaults to false.",
+          "type": "boolean"
+        },
+        "categories": {
+          "description": "Categories scopes this ruleset for evaluation.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "contextRef": {
+          "description": "Context overrides the OperatorContext used for this resource.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "description": {
+          "description": "Description is the free-text description.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the Dashboard-visible name of the ruleset.",
+          "type": "string"
+        },
+        "resourceType": {
+          "default": "oas-api",
+          "description": "ResourceType is what this ruleset applies to.",
+          "enum": [
+            "oas-api",
+            "mcp-api"
+          ],
+          "type": "string"
+        },
+        "ruleset": {
+          "description": "Ruleset is the source of the Spectral JSON/YAML body.\nExactly one of raw or objRef must be set.",
+          "properties": {
+            "objRef": {
+              "description": "ObjRef points at a ConfigMap or Secret whose data[keyName] holds\nthe Spectral JSON/YAML body.",
+              "properties": {
+                "keyName": {
+                  "description": "KeyName is the data key holding the ruleset body.",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "Kind is the referenced object kind.",
+                  "enum": [
+                    "ConfigMap",
+                    "Secret"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name is the object name.",
+                  "type": "string"
+                },
+                "namespace": {
+                  "description": "Namespace must be omitted; cross-namespace references are not permitted.",
+                  "maxLength": 0,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "keyName",
+                "kind",
+                "name"
+              ],
+              "type": "object",
+              "additionalProperties": false
+            },
+            "raw": {
+              "description": "Raw is the Spectral JSON/YAML body inlined in the CR.",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "x-kubernetes-validations": [
+            {
+              "message": "exactly one of ruleset.raw or ruleset.objRef must be set",
+              "rule": "(has(self.raw) ? 1 : 0) + (has(self.objRef) ? 1 : 0) == 1"
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "ruleset"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "TykRulesetStatus defines the observed state of TykRuleset.",
+      "properties": {
+        "latestCRDSpecHash": {
+          "description": "LatestCRDSpecHash is the hash of the TykRuleset CR spec.",
+          "type": "string"
+        },
+        "latestSourceHash": {
+          "description": "LatestSourceHash is the hash of the resolved Spectral body (raw or from objRef).",
+          "type": "string"
+        },
+        "latestTransaction": {
+          "description": "LatestTransaction provides status information about the last reconciliation.",
+          "properties": {
+            "error": {
+              "description": "Error corresponds to the error happened on Tyk API level, if any.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Status corresponds to the status of the last transaction.",
+              "type": "string"
+            },
+            "time": {
+              "description": "Time corresponds to the time of last transaction.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "latestTykSpecHash": {
+          "description": "LatestTykSpecHash is the hash of the ruleset as stored on the Dashboard.",
+          "type": "string"
+        },
+        "objectId": {
+          "description": "ObjectID is the MongoDB _id hex returned on create.",
+          "type": "string"
+        },
+        "orgId": {
+          "description": "OrgID is the organisation this ruleset belongs to.",
+          "type": "string"
+        },
+        "owner": {
+          "description": "Owner is the Dashboard user ID that owns this ruleset.",
+          "type": "string"
+        },
+        "rulesetId": {
+          "description": "RulesetID is the stable ruleset_id used for all subsequent API calls.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "type": "object"
+}

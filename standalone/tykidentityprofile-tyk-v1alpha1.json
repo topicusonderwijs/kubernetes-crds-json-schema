@@ -1,0 +1,235 @@
+{
+  "description": "TykIdentityProfile is the Schema for the tykidentityprofiles API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "TykIdentityProfileSpec defines the desired state of TykIdentityProfile.\n\nA TykIdentityProfile is a declarative Tyk Identity Broker (TIB) profile stored\nby the (embedded) Dashboard. It pairs a Provider (providerName +\nproviderConfig) with an Action (actionType + identityHandlerConfig). The two\nconfig blocks are genuinely schemaless per provider, so they are carried as\nfree-form JSON; secret leaves may reference a same-namespace Secret with the\n${secretName:key} placeholder syntax (resolved in memory at reconcile time and\nnever written back to the CR, status, events or logs).",
+      "properties": {
+        "actionType": {
+          "description": "ActionType selects what to do once an external identity is confirmed.",
+          "enum": [
+            "GenerateOrLoginDeveloperProfile",
+            "GenerateOrLoginUserProfile",
+            "GenerateOAuthTokenForClient",
+            "GenerateTemporaryAuthToken",
+            "GenerateOAuthTokenForPassword"
+          ],
+          "type": "string"
+        },
+        "apiRef": {
+          "description": "APIRef references an ApiDefinition or TykOasApiDefinition; it is resolved to\nthe API's Tyk api_id and injected into identityHandlerConfig.BaseAPIID.\nOptional, same-namespace only.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "contextRef": {
+          "description": "Context specifies namespace/name of the OperatorContext used for\nreconciling this profile. It defaults to the profile's own namespace; an\nOperatorContext in another namespace may only be referenced when it opts in\nwith the label tyk.tyk.io/allow-cross-namespace: \"true\". The reference is\nimmutable; create a new profile to target another backend context.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "customEmailField": {
+          "description": "CustomEmailField overrides the claim used as the identity email.",
+          "type": "string"
+        },
+        "customUserGroupField": {
+          "description": "CustomUserGroupField is the IdP claim carrying the user's group(s). It is the\nmissing half of userGroupMapping: without it the broker has no claim to read\ngroup names from, so the mapping is inert. Broker payload, not operator scoping.",
+          "type": "string"
+        },
+        "customUserIDField": {
+          "description": "CustomUserIDField overrides the claim used as the identity user id.",
+          "type": "string"
+        },
+        "customUserOrgField": {
+          "description": "CustomUserOrgField is the IdP claim carrying the tenant/organisation, used by\nthe broker to route a login to a Tyk organisation at login time (multi-org SSO).\nIt is broker login-time routing payload (same category as userGroupMapping), NOT\nthis profile's owning org: it does not set or override spec/status org identity.\nWhen set, defaultOrgID is required.",
+          "type": "string"
+        },
+        "defaultOrgID": {
+          "description": "DefaultOrgID is the fallback Tyk organisation id (24-char hex ObjectId) the\nbroker routes a login to when the customUserOrgField claim is absent or unmapped.\nRequired whenever customUserOrgField is set, so an unmapped login never resolves\nto no organisation. It is a login-time routing target, not this profile's owning\norg.",
+          "type": "string"
+        },
+        "defaultUserGroupID": {
+          "description": "DefaultUserGroupID is the fallback Tyk user group id for the minted session.\nIt is a public identifier (like a pol_id), not a secret.",
+          "type": "string"
+        },
+        "identityHandlerConfig": {
+          "description": "IdentityHandlerConfig is the free-form action/handler configuration. The\nDashboard injects DashboardCredential server-side, so it must not be set\nhere; secret leaves may use the ${secretName:key} placeholder.",
+          "x-kubernetes-preserve-unknown-fields": true
+        },
+        "matchedPolicyRef": {
+          "description": "MatchedPolicyRef references a SecurityPolicy applied to the minted session;\nit is resolved to the policy's pol_id. Optional, same-namespace only.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": {
+          "description": "ProfileName is the human-readable Name stored on the profile. Defaults to\nthe CR name when empty.",
+          "type": "string"
+        },
+        "orgMapping": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "OrgMapping maps a customUserOrgField claim value to a Tyk organisation id (a\n24-char hex ObjectId). Keys are opaque claim values; values are login-time\nrouting targets, broker payload in the same category as userGroupMapping \u2014 they\nare NOT this profile's owning org.",
+          "type": "object"
+        },
+        "providerConfig": {
+          "description": "ProviderConfig is the free-form, provider-specific configuration. Required.\nSecret leaves may use the ${secretName:key} placeholder to pull a value from\na same-namespace Secret at reconcile time.",
+          "x-kubernetes-preserve-unknown-fields": true
+        },
+        "providerConstraints": {
+          "description": "ProviderConstraints optionally limits logins by domain and/or group.",
+          "properties": {
+            "domain": {
+              "description": "Domain restricts logins to identities from this domain.",
+              "type": "string"
+            },
+            "group": {
+              "description": "Group restricts logins to identities in this group.",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "providerName": {
+          "description": "ProviderName selects the provider implementation (e.g. SocialProvider,\nADProvider, SAMLProvider, ProxyProvider). Required, non-empty.",
+          "type": "string"
+        },
+        "returnURL": {
+          "description": "ReturnURL is the post-auth redirect URL.",
+          "type": "string"
+        },
+        "ssoOnlyForRegisteredUsers": {
+          "description": "SSOOnlyForRegisteredUsers restricts SSO to already-registered users.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "Type is the provider type.",
+          "enum": [
+            "passthrough",
+            "redirect"
+          ],
+          "type": "string"
+        },
+        "userGroupMapping": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "UserGroupMapping maps external group names to Tyk user group ids.",
+          "type": "object"
+        },
+        "userGroupSeparator": {
+          "description": "UserGroupSeparator splits a multi-valued group claim (e.g. \",\" when the IdP\npacks several groups into one claim value) before userGroupMapping is applied.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actionType",
+        "providerConfig",
+        "providerName",
+        "type"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "TykIdentityProfileStatus defines the observed state of TykIdentityProfile.\n\nProvider secrets and the server-injected DashboardCredential are deliberately\nabsent: only public identifiers (id, orgID, linkedPolicyID) are recorded.",
+      "properties": {
+        "actionType": {
+          "description": "ActionType mirrors the synced spec.actionType.",
+          "type": "string"
+        },
+        "id": {
+          "description": "ID is the stable public profile id the profile is addressed by in Tyk. New\nresources receive a cryptographically random, annotation-backed id.",
+          "type": "string"
+        },
+        "latestCRDSpecHash": {
+          "description": "LatestCRDSpecHash is the hash of the normalized (unresolved) spec last\nsynced to Tyk. It excludes the server-owned OrgID/DashboardCredential and is\ncomputed with secret placeholders intact plus referenced Secret\nresourceVersions; no resolved secret value or secret-derived digest is stored.",
+          "type": "string"
+        },
+        "latestTransaction": {
+          "description": "LatestTransaction provides status information about the last reconciliation.",
+          "properties": {
+            "error": {
+              "description": "Error corresponds to the error happened on Tyk API level, if any.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Status corresponds to the status of the last transaction.",
+              "type": "string"
+            },
+            "time": {
+              "description": "Time corresponds to the time of last transaction.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "linkedPolicyID": {
+          "description": "LinkedPolicyID is the resolved pol_id of spec.matchedPolicyRef, if any. It\nis a public identifier and safe to record.",
+          "type": "string"
+        },
+        "orgID": {
+          "description": "OrgID is the org the Dashboard stored the profile under (server-assigned).",
+          "type": "string"
+        },
+        "providerName": {
+          "description": "ProviderName mirrors the synced spec.providerName.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "type": "object"
+}

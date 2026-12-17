@@ -1,0 +1,118 @@
+{
+  "description": "TykCertificate is the Schema for the tykcertificates API.",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "TykCertificateSpec defines the desired state of TykCertificate.",
+      "properties": {
+        "certificateSecretRef": {
+          "description": "CertificateSecretRef references a same-namespace Kubernetes TLS Secret (type\nkubernetes.io/tls) holding the certificate in tls.crt and its private key in\ntls.key. The Secret is the single source of truth for the certificate; the\noperator only reads it and never writes to or deletes it.",
+          "properties": {
+            "name": {
+              "description": "Name is the name of the TLS Secret.",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "Namespace is the namespace of the Secret. When empty the TykCertificate's own\nnamespace is assumed; a cross-namespace reference is rejected by the admission\nwebhook (a TLS Secret is same-namespace only, like every operator input Secret).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "contextRef": {
+          "description": "Context specifies namespace/name of the OperatorContext object used for\nreconciling this TykCertificate. It defaults to the TykCertificate's own\nnamespace; an OperatorContext in another namespace may only be referenced when\nit opts in with the label tyk.tyk.io/allow-cross-namespace: \"true\". The\nreference is immutable; create a new certificate to target another backend context.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "certificateSecretRef"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "TykCertificateStatus defines the observed state of TykCertificate.\n\nThe private key and the certificate material are deliberately absent: the\nSecret is the source of truth and Tyk never returns the private key, so nothing\nsecret is ever recorded here.",
+      "properties": {
+        "certID": {
+          "description": "CertID is the deterministic Tyk certificate ID (orgID + fingerprint) the\ncertificate is stored under.",
+          "type": "string"
+        },
+        "fingerprint": {
+          "description": "Fingerprint is the SHA256 fingerprint of the certificate.",
+          "type": "string"
+        },
+        "latestCRDSpecHash": {
+          "description": "LatestCRDSpecHash is the hash of the certificate last synced to Tyk.",
+          "type": "string"
+        },
+        "latestTransaction": {
+          "description": "LatestTransaction provides status information about the last reconciliation.",
+          "properties": {
+            "error": {
+              "description": "Error corresponds to the error happened on Tyk API level, if any.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Status corresponds to the status of the last transaction.",
+              "type": "string"
+            },
+            "time": {
+              "description": "Time corresponds to the time of last transaction.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "notAfter": {
+          "description": "NotAfter is the certificate's expiry time, parsed from the certificate.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "orgID": {
+          "description": "OrgID is the Tyk organisation the certificate was created in. It is pinned\nat create and used for every subsequent sync/rotation/revoke so a re-pointed\ncontextRef (a spec.contextRef now resolving to a different Dashboard/org)\ncannot recompute a wrong, content-derived ID under the live org and orphan the\noriginal certificate (D8).",
+          "type": "string"
+        },
+        "previousCertIDs": {
+          "description": "PreviousCertIDs are the Tyk certificate IDs superseded by past rotations that\nare still pending dependency-aware garbage collection. Each entry is appended\nwhen the referenced Secret's certificate bytes change (a rotation mints a new,\ncontent-derived ID) and removed once that old ID has been deleted from Tyk. It\nis a list, not a single slot, so a rapid A->B->C rotation cannot overwrite an\nas-yet-uncollected intermediate ID and leak it. Each ID is retained across\nreconciles while an API still depends on it, so a still-referenced certificate\nis never deleted out from under a live API.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "type": "object"
+}
