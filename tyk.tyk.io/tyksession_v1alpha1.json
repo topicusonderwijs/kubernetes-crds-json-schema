@@ -1,0 +1,938 @@
+{
+  "description": "TykSession is the Schema for the tyksessions API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "TykSessionSpec defines the desired state of TykSession",
+      "properties": {
+        "accessRights": {
+          "additionalProperties": {
+            "description": "AccessDefinition defines which versions of an API a key has access to",
+            "properties": {
+              "allowance_scope": {
+                "type": "string"
+              },
+              "allowed_types": {
+                "description": "Field access of GraphQL APIs can be restricted by setting up an allowed types list in a policy\nor directly on a key.",
+                "items": {
+                  "description": "GraphQLType represents a GraphQL Type for Tyk.",
+                  "properties": {
+                    "fields": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fields",
+                    "name"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "allowed_urls": {
+                "items": {
+                  "description": "AccessSpec defines what URLS a user has access to and what methods are enabled",
+                  "properties": {
+                    "conditions": {
+                      "description": "Conditions further restrict the matched URL. Every condition must be satisfied.",
+                      "items": {
+                        "description": "AccessCondition mirrors the Gateway's access condition wire format.",
+                        "properties": {
+                          "on": {
+                            "description": "On controls whether all or any configured options must match.",
+                            "type": "string"
+                          },
+                          "options": {
+                            "description": "Options matches request attributes using regular expressions.",
+                            "properties": {
+                              "header_matches": {
+                                "additionalProperties": {
+                                  "properties": {
+                                    "match_rx": {
+                                      "type": "string"
+                                    },
+                                    "reverse": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "match_rx"
+                                  ],
+                                  "type": "object",
+                                  "additionalProperties": false
+                                },
+                                "type": "object"
+                              },
+                              "path_part_matches": {
+                                "additionalProperties": {
+                                  "properties": {
+                                    "match_rx": {
+                                      "type": "string"
+                                    },
+                                    "reverse": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "match_rx"
+                                  ],
+                                  "type": "object",
+                                  "additionalProperties": false
+                                },
+                                "type": "object"
+                              },
+                              "payload_matches": {
+                                "properties": {
+                                  "match_rx": {
+                                    "type": "string"
+                                  },
+                                  "reverse": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "match_rx"
+                                ],
+                                "type": "object",
+                                "additionalProperties": false
+                              },
+                              "query_val_matches": {
+                                "additionalProperties": {
+                                  "properties": {
+                                    "match_rx": {
+                                      "type": "string"
+                                    },
+                                    "reverse": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "match_rx"
+                                  ],
+                                  "type": "object",
+                                  "additionalProperties": false
+                                },
+                                "type": "object"
+                              },
+                              "request_context_matches": {
+                                "additionalProperties": {
+                                  "properties": {
+                                    "match_rx": {
+                                      "type": "string"
+                                    },
+                                    "reverse": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "match_rx"
+                                  ],
+                                  "type": "object",
+                                  "additionalProperties": false
+                                },
+                                "type": "object"
+                              },
+                              "session_meta_matches": {
+                                "additionalProperties": {
+                                  "properties": {
+                                    "match_rx": {
+                                      "type": "string"
+                                    },
+                                    "reverse": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "match_rx"
+                                  ],
+                                  "type": "object",
+                                  "additionalProperties": false
+                                },
+                                "type": "object"
+                              }
+                            },
+                            "type": "object",
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "on",
+                          "options"
+                        ],
+                        "type": "object",
+                        "additionalProperties": false
+                      },
+                      "type": "array"
+                    },
+                    "methods": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "methods",
+                    "url"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "api_id": {
+                "description": "APIID is the ID of the API this access rule grants access to. It is normally\nresolved automatically from the referenced ApiDefinition resource, so you do\nnot usually need to set it manually.",
+                "type": "string"
+              },
+              "api_name": {
+                "description": "APIName is the name of the API this access rule grants access to. It is\nnormally resolved automatically from the referenced ApiDefinition resource,\nso you do not usually need to set it manually.",
+                "type": "string"
+              },
+              "disable_introspection": {
+                "description": "DisableIntrospection disables GraphQL introspection if it is set to True.",
+                "type": "boolean"
+              },
+              "endpoints": {
+                "description": "Endpoints is a collection of Endpoint.",
+                "items": {
+                  "description": "Endpoint holds the configuration for endpoint rate limiting.",
+                  "properties": {
+                    "methods": {
+                      "description": "EndpointMethods is a collection of EndpointMethod.",
+                      "items": {
+                        "description": "EndpointMethod holds the configuration on endpoint method level.",
+                        "properties": {
+                          "limit": {
+                            "description": "RateLimit holds rate limit configuration.",
+                            "properties": {
+                              "per": {
+                                "description": "Per is the interval at which rate limit is enforced.",
+                                "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                                "type": "string"
+                              },
+                              "rate": {
+                                "description": "Rate is the allowed number of requests per interval.",
+                                "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                                "type": "string"
+                              },
+                              "smoothing": {
+                                "description": "Smoothing contains rate limit smoothing settings.",
+                                "properties": {
+                                  "delay": {
+                                    "description": "Delay is the minimum time between rate limit changes (in seconds).",
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "enabled": {
+                                    "description": "Enabled indicates if rate limit smoothing is active.",
+                                    "type": "boolean"
+                                  },
+                                  "step": {
+                                    "description": "Step is the increment/decrement for adjusting the rate limit.",
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "threshold": {
+                                    "description": "Threshold is the request rate above which smoothing is applied.",
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "trigger": {
+                                    "description": "Trigger is the step factor determining when smoothing events trigger.",
+                                    "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "enabled"
+                                ],
+                                "type": "object",
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "per",
+                              "rate"
+                            ],
+                            "type": "object",
+                            "additionalProperties": false
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object",
+                        "additionalProperties": false
+                      },
+                      "type": "array"
+                    },
+                    "path": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "field_access_rights": {
+                "description": "FieldAccessRights is array of depth limit settings per GraphQL APIs.",
+                "items": {
+                  "description": "FieldAccessDefinition represent a struct for depth limit settings per API.",
+                  "properties": {
+                    "field_name": {
+                      "description": "FieldName represents the name of the Query or Mutation which the limit applies to.",
+                      "type": "string"
+                    },
+                    "limits": {
+                      "description": "Limit specifies the numerical value of the limit.",
+                      "properties": {
+                        "max_query_depth": {
+                          "description": "MaxQueryDepth represents the numerical value of the limit.",
+                          "format": "int64",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "max_query_depth"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "type_name": {
+                      "description": "TypeName points to a type on which depth limit is set.\nIt can be either Query (most common case) or Mutation",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "json_rpc_methods": {
+                "description": "JSONRPCMethods defines per-JSON-RPC-method rate limits.",
+                "items": {
+                  "description": "JSONRPCMethodLimit defines per-JSON-RPC-method rate limiting.",
+                  "properties": {
+                    "limit": {
+                      "description": "RateLimit holds rate limit configuration.",
+                      "properties": {
+                        "per": {
+                          "description": "Per is the interval at which rate limit is enforced.",
+                          "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                          "type": "string"
+                        },
+                        "rate": {
+                          "description": "Rate is the allowed number of requests per interval.",
+                          "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                          "type": "string"
+                        },
+                        "smoothing": {
+                          "description": "Smoothing contains rate limit smoothing settings.",
+                          "properties": {
+                            "delay": {
+                              "description": "Delay is the minimum time between rate limit changes (in seconds).",
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "description": "Enabled indicates if rate limit smoothing is active.",
+                              "type": "boolean"
+                            },
+                            "step": {
+                              "description": "Step is the increment/decrement for adjusting the rate limit.",
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "threshold": {
+                              "description": "Threshold is the request rate above which smoothing is applied.",
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "trigger": {
+                              "description": "Trigger is the step factor determining when smoothing events trigger.",
+                              "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "enabled"
+                          ],
+                          "type": "object",
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "per",
+                        "rate"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "name": {
+                      "description": "Name is the JSON-RPC method name (e.g., \"tools/call\", \"resources/read\").",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "json_rpc_methods_access_rights": {
+                "description": "JSONRPCMethodsAccessRights defines allow/block lists for JSON-RPC methods.",
+                "properties": {
+                  "allowed": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "blocked": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object",
+                "additionalProperties": false
+              },
+              "kind": {
+                "default": "ApiDefinition",
+                "description": "Kind represents the kind of the linked API Definition resource.\nIt can be \"ApiDefinition\", \"TykOasApiDefinition\", \"TykStreamsApiDefinition\",\n\"TykMcpProxyDefinition\" or \"HTTPRoute\" (case sensitive way).\nBy default, Kind is set to \"ApiDefinition\".",
+                "enum": [
+                  "ApiDefinition",
+                  "TykOasApiDefinition",
+                  "TykStreamsApiDefinition",
+                  "TykMcpProxyDefinition",
+                  "HTTPRoute"
+                ],
+                "type": "string"
+              },
+              "limit": {
+                "description": "APILimit stores quota and rate limit on ACL level (per API)",
+                "properties": {
+                  "max_query_depth": {
+                    "type": "integer"
+                  },
+                  "per": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "quota_max": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "quota_renewal_rate": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "rate": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "smoothing": {
+                    "description": "Smoothing contains rate limit smoothing settings.",
+                    "properties": {
+                      "delay": {
+                        "description": "Delay is the minimum time between rate limit changes (in seconds).",
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "enabled": {
+                        "description": "Enabled indicates if rate limit smoothing is active.",
+                        "type": "boolean"
+                      },
+                      "step": {
+                        "description": "Step is the increment/decrement for adjusting the rate limit.",
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "threshold": {
+                        "description": "Threshold is the request rate above which smoothing is applied.",
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "trigger": {
+                        "description": "Trigger is the step factor determining when smoothing events trigger.",
+                        "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "type": "object",
+                    "additionalProperties": false
+                  },
+                  "throttle_interval": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "throttle_retry_limit": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "per",
+                  "quota_max",
+                  "quota_renewal_rate",
+                  "rate",
+                  "throttle_interval",
+                  "throttle_retry_limit"
+                ],
+                "type": "object",
+                "additionalProperties": false
+              },
+              "mcp_access_rights": {
+                "description": "MCPAccessRights defines allow/block lists for MCP tools, resources, and prompts.",
+                "properties": {
+                  "prompts": {
+                    "description": "AccessControlRules defines allow/block lists for access control.",
+                    "properties": {
+                      "allowed": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "blocked": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "type": "object",
+                    "additionalProperties": false
+                  },
+                  "resources": {
+                    "description": "AccessControlRules defines allow/block lists for access control.",
+                    "properties": {
+                      "allowed": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "blocked": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "type": "object",
+                    "additionalProperties": false
+                  },
+                  "tools": {
+                    "description": "AccessControlRules defines allow/block lists for access control.",
+                    "properties": {
+                      "allowed": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "blocked": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "type": "object",
+                    "additionalProperties": false
+                  }
+                },
+                "type": "object",
+                "additionalProperties": false
+              },
+              "mcp_primitives": {
+                "description": "MCPPrimitives defines per-primitive rate limits for MCP tools, resources, and prompts.",
+                "items": {
+                  "description": "MCPPrimitiveLimit defines per-MCP-primitive rate limiting.",
+                  "properties": {
+                    "limit": {
+                      "description": "RateLimit holds rate limit configuration.",
+                      "properties": {
+                        "per": {
+                          "description": "Per is the interval at which rate limit is enforced.",
+                          "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                          "type": "string"
+                        },
+                        "rate": {
+                          "description": "Rate is the allowed number of requests per interval.",
+                          "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                          "type": "string"
+                        },
+                        "smoothing": {
+                          "description": "Smoothing contains rate limit smoothing settings.",
+                          "properties": {
+                            "delay": {
+                              "description": "Delay is the minimum time between rate limit changes (in seconds).",
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "description": "Enabled indicates if rate limit smoothing is active.",
+                              "type": "boolean"
+                            },
+                            "step": {
+                              "description": "Step is the increment/decrement for adjusting the rate limit.",
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "threshold": {
+                              "description": "Threshold is the request rate above which smoothing is applied.",
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "trigger": {
+                              "description": "Trigger is the step factor determining when smoothing events trigger.",
+                              "pattern": "^(?:[-+]?(?:[0-9]+))?(?:\\\\.[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "enabled"
+                          ],
+                          "type": "object",
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "per",
+                        "rate"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "name": {
+                      "description": "Name is the primitive name (tool name, resource URI, or prompt name).",
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "Type is the MCP primitive type: \"tool\", \"resource\", or \"prompt\".",
+                      "enum": [
+                        "tool",
+                        "resource",
+                        "prompt"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "name": {
+                "description": "Name of the ApiDefinition resource to target",
+                "type": "string"
+              },
+              "namespace": {
+                "description": "Namespace of the ApiDefinition resource to target. Optional: a controller\nthat supports it (TykSession) defaults it to the referring resource's own\nnamespace, which a required field would make unreachable.",
+                "type": "string"
+              },
+              "restricted_types": {
+                "description": "Field access of GraphQL APIs can be restricted by setting up an allowed types list in a policy\nor directly on a key.",
+                "items": {
+                  "description": "GraphQLType represents a GraphQL Type for Tyk.",
+                  "properties": {
+                    "fields": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fields",
+                    "name"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "versions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "description": "AccessRights grants direct (policy-less) access to APIs, keyed by an\narbitrary identifier. They must reference resources in the same namespace\nas the TykSession.",
+          "type": "object"
+        },
+        "alias": {
+          "description": "Alias is a human-readable name for the key, shown in the Dashboard.",
+          "type": "string"
+        },
+        "basicAuth": {
+          "description": "BasicAuth holds basic-auth configuration; required when type is basicAuth\nand forbidden otherwise.",
+          "properties": {
+            "username": {
+              "description": "Username is the basic-auth username. It is also the Tyk key ID.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "username"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "contextRef": {
+          "description": "Context specifies namespace/name of the OperatorContext object used for\nreconciling this TykSession. It defaults to the TykSession's own namespace; an\nOperatorContext in another namespace may only be referenced when it opts\nin with the label tyk.tyk.io/allow-cross-namespace: \"true\". The reference\nis immutable; create a new key to target another backend context.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "credentialSecretRef": {
+          "description": "CredentialSecretRef references a Secret holding the user-supplied credential\nvalue (the key seed, or the basic-auth password). Must be in the same\nnamespace as the TykSession.",
+          "properties": {
+            "keyName": {
+              "description": "KeyName is the key of secret in which Tyk OAS doc is stored",
+              "type": "string"
+            },
+            "name": {
+              "description": "Name is the name of the secret",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "Namespace is the namespace of secret.\nIf Namespace is not provided, we assume that the secret is in the same\nnamespace as TykOasApiDefinition resource.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "keyName",
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "expires": {
+          "description": "Expires is the key expiry as a Unix timestamp. 0 means never.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "hmac": {
+          "description": "HMAC enables HMAC request signing on the key.",
+          "properties": {
+            "enabled": {
+              "description": "Enabled turns on HMAC signing for this key.",
+              "type": "boolean"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "keyID": {
+          "description": "KeyID is a custom (bring-your-own) key ID. Immutable once set. When empty,\nTyk generates the key ID.",
+          "type": "string"
+        },
+        "metaData": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "MetaData is arbitrary key/value metadata stored on the key.",
+          "type": "object"
+        },
+        "per": {
+          "description": "Per is the rate-limit window, in seconds.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "policies": {
+          "description": "Policies are references to SecurityPolicy resources applied to this key.\nThey must live in the same namespace as the TykSession.",
+          "items": {
+            "properties": {
+              "name": {
+                "description": "k8s resource name",
+                "type": "string"
+              },
+              "namespace": {
+                "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": "array"
+        },
+        "quotaMax": {
+          "description": "QuotaMax is the maximum number of requests allowed in a quota period. -1 for unlimited.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "quotaRenewalRate": {
+          "description": "QuotaRenewalRate is the quota period, in seconds.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "rate": {
+          "description": "Rate is the number of requests allowed per Per seconds.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "tags": {
+          "description": "Tags are analytics tags attached to the key.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "default": "token",
+          "description": "Type is the authentication mode of the key. Immutable.",
+          "enum": [
+            "token",
+            "basicAuth"
+          ],
+          "type": "string"
+        },
+        "writeToSecretRef": {
+          "description": "WriteToSecretRef names the operator-owned Secret the resulting credential is\nwritten to. Must be in the same namespace as the TykSession.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "TykSessionStatus defines the observed state of TykSession.\n\nThe key ID and the token are deliberately absent: for a non-hashed key the key\nID IS the bearer token, so exposing it here would leak the credential.",
+      "properties": {
+        "keyHash": {
+          "description": "KeyHash is Tyk's one-way hash of the key, captured at create time.",
+          "type": "string"
+        },
+        "keyIDHash": {
+          "description": "KeyIDHash is a sha256 digest of the ID the key is addressed by. The ID\nitself is the bearer token for a non-hashed key and can never be recorded\nhere; the digest is non-reversible and lets the operator detect a change to\nspec.keyID (or the basic-auth username) on an already provisioned key.",
+          "type": "string"
+        },
+        "latestCRDSpecHash": {
+          "description": "LatestCRDSpecHash is the hash of the normalized TykSession spec last synced to Tyk.",
+          "type": "string"
+        },
+        "latestTransaction": {
+          "description": "LatestTransaction provides status information about the last reconciliation.",
+          "properties": {
+            "error": {
+              "description": "Error corresponds to the error happened on Tyk API level, if any.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Status corresponds to the status of the last transaction.",
+              "type": "string"
+            },
+            "time": {
+              "description": "Time corresponds to the time of last transaction.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "linkedPolicies": {
+          "description": "LinkedPolicies are the SecurityPolicy resources applied to this key.",
+          "items": {
+            "properties": {
+              "name": {
+                "description": "k8s resource name",
+                "type": "string"
+              },
+              "namespace": {
+                "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": "array"
+        },
+        "orgID": {
+          "description": "OrgID is the Tyk organisation the key was created in.",
+          "type": "string"
+        },
+        "orphanedKey": {
+          "description": "OrphanedKey identifies a key that was created in Tyk but whose credential\ncould not be stored and whose rollback failed. It holds Tyk's key hash when\nthe backend hashes keys. While it is set the operator refuses to mint\nanother key, so a failing reconcile cannot orphan one key per pass.",
+          "type": "string"
+        },
+        "secretName": {
+          "description": "SecretName is the EFFECTIVE name of the operator-owned output Secret the\nkey credential is written to: spec.writeToSecretRef.name when set,\notherwise the default \"<metadata.name>-tyk-key\". It is surfaced in status\nbecause the SECRET printcolumn cannot express that fallback (JSONPath has\nno default), so pointing it at the optional spec field rendered blank for\nevery key using the default name.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "type": "object"
+}

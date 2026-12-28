@@ -1,0 +1,789 @@
+{
+  "description": "TykOasApiDefinition is the Schema for the tykoasapidefinitions API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "TykOasApiDefinitionSpec defines the desired state of TykOasApiDefinition\n\nThe transition rule below fixes the mode at creation. Adding targetRefs\nto a CR that already owns a Dashboard API would have to delete that API\nand drop its finalizer mid-reconcile, on an object whose spec no longer\ndescribes what it owns. Delete-and-recreate routes the same outcome\nthrough reconcileDelete, which is already written and already tested.\nChanging the CONTENTS of targetRefs stays legal, so retargeting one\nroute to another is an ordinary edit.",
+      "properties": {
+        "categories": {
+          "description": "Categories serve as identifiers for the API definitions,\nsubsequently enabling the filtering of API listings based on these categories.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "certificatePinning": {
+          "description": "CertificatePinning contains the configuration related to certificate pinning.\nIt is possible to set Kubernetes secrets containing certificates.\n\nIt is used to set `upstream.certificatePinning` in Tyk OAS API Definition.",
+          "properties": {
+            "domainToPublicKeysMapping": {
+              "description": "DomainToPublicKeysMapping maintains the mapping of domain to pinned public keys.\n\nTyk classic API definition: `pinned_public_keys`",
+              "items": {
+                "description": "PinnedPublicKey contains a mapping from the domain name into a list of public keys.",
+                "properties": {
+                  "domain": {
+                    "description": "Domain contains the domain name.",
+                    "type": "string"
+                  },
+                  "publicKeyRefs": {
+                    "description": "PublicKeyRefs holds a list of Kubernetes secret names that reside in the same namespace\nas current TykOasApiDefinition resource. The secret needs to be a type of TLS secret\nwhere the pinned public key is stored in `tls.crt` field.\nEach secret must contain a public key associated with the specified domain name.\n\n**NOTE**\nIf you want to continue using secrets that are already created on Tyk Dashboard,\nspecify their IDs in `publicKeys` field of TykOasApiDefinition CR. And then,\nTyk Operator will merge this array which is specified through `publicKeys` field\nwith new Tyk Secrets which will be created based on Kubernetes secrets\ndefined in `publicKeyRefs`.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "publicKeys": {
+                    "description": "PublicKeys contains a list of the public keys IDs pinned to the domain name.\n\nIt only accepts Tyk IDs of the public keys. If you have Kubernetes secrets\ncontaining public keys of the domain, please use `publicKeysRefs` field\ninstead of this one. As this one only works with already existing\npublic keys on Tyk Dashboard.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "domain"
+                ],
+                "type": "object",
+                "additionalProperties": false
+              },
+              "type": "array"
+            },
+            "enabled": {
+              "description": "Enabled is a boolean flag, if set to `true`, it enables certificate pinning for the API.\n\nTyk classic API definition: `certificate_pinning_disabled`",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "clientCertificate": {
+          "description": "ClientCertificate is used to configure client certificates settings needed\nfor MTLS connection between Tyk and client.\nIt is used to set `server.clientCertificate` field of Tyk OAS API",
+          "properties": {
+            "allowlist": {
+              "description": "Allowlist stores list of k8s secret names storing client certificates",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "enabled": {
+              "description": "Enabled activates mTLS for the API.",
+              "type": "boolean"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "contextRef": {
+          "description": "Context specify namespace/name of the OperatorContext object used for\nreconciling this APIDefinition",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "customDomain": {
+          "description": "CustomDomain is the domain to bind this API to. This enforces domain matching for client requests.\n\nTyk classic API definition: `domain`",
+          "properties": {
+            "certificates": {
+              "description": "Certificates defines a field for specifying certificate IDs\nthat the Tyk can utilise to dynamically load certificates for your custom domain.\n\nTyk classic API definition: `certificates`",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "certificatesRef": {
+              "description": "CertificatesRef defines a field for specifying certificates\nthrough Kubernetes secrets. Secrets need to be installed within\nthe namespace of the TykOasApiDefinition resource.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "enabled": {
+              "description": "Enabled allow/disallow the usage of the domain.",
+              "type": "boolean"
+            },
+            "name": {
+              "description": "Name is the name of the domain.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "enabled",
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "jwtAuth": {
+          "description": "JwtAuth holds the configuration for the JWT middleware.",
+          "properties": {
+            "defaultPoliciesRef": {
+              "description": "DefaultPolicies is a list of policies specified using their name and namespace.",
+              "items": {
+                "properties": {
+                  "name": {
+                    "description": "k8s resource name",
+                    "type": "string"
+                  },
+                  "namespace": {
+                    "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object",
+                "additionalProperties": false
+              },
+              "type": "array"
+            },
+            "scopes": {
+              "description": "Scopes holds the scope to policy mappings for a claim name.",
+              "properties": {
+                "claimName": {
+                  "description": "ClaimName contains the claim name.",
+                  "type": "string"
+                },
+                "scopeToPolicyMapping": {
+                  "description": "ScopeToPolicyMapping contains the mappings of scopes to policy IDs.",
+                  "items": {
+                    "properties": {
+                      "policyRef": {
+                        "description": "PolicyRef contains the referenced policy based on the name/namespace.",
+                        "properties": {
+                          "name": {
+                            "description": "k8s resource name",
+                            "type": "string"
+                          },
+                          "namespace": {
+                            "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object",
+                        "additionalProperties": false
+                      },
+                      "scope": {
+                        "description": "Scope contains the scope name.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object",
+                    "additionalProperties": false
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "mutualTLS": {
+          "description": "MutualTLS represents the configuration for an Upstream mTLS.",
+          "properties": {
+            "domainToCertificateMapping": {
+              "description": "DomainToCertificateMapping contains the configuration for an upstream server domain.",
+              "items": {
+                "description": "CertificateMapping represents the mapping of a domain to its certificate.",
+                "properties": {
+                  "certificateID": {
+                    "description": "Certificate references to Tyk cert ID",
+                    "type": "string"
+                  },
+                  "certificateRef": {
+                    "description": "CertificateRef references the secret containing the domain's SSL Certificate.",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "description": "Domain refers to the domain name of an upstream server.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "domain"
+                ],
+                "type": "object",
+                "additionalProperties": false
+              },
+              "type": "array"
+            },
+            "enabled": {
+              "description": "Enabled indicates if MTLS should be enabled or not.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "targetRefs": {
+          "description": "TargetRefs attaches this CR to a Kubernetes Gateway API object\n(HTTPRoute or Gateway) as a GEP-713 policy. When set, the CR runs\nin attachment mode and the routing fields of the attached OAS\ndocument are ignored.",
+          "items": {
+            "description": "LocalPolicyTargetReference identifies an API object to apply a direct or\ninherited policy to. This should be used as part of Policy resources\nthat can target Gateway API resources. For more information on how this\npolicy attachment model works, and a sample Policy resource, refer to\nthe policy attachment documentation for Gateway API.",
+            "properties": {
+              "group": {
+                "description": "Group is the group of the target resource.",
+                "maxLength": 253,
+                "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Kind is kind of the target resource.",
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name is the name of the target resource.",
+                "maxLength": 253,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "group",
+              "kind",
+              "name"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "maxItems": 1,
+          "type": "array",
+          "x-kubernetes-validations": [
+            {
+              "message": "targetRefs must name group gateway.networking.k8s.io and kind HTTPRoute or Gateway",
+              "rule": "self.all(t, t.group == 'gateway.networking.k8s.io' && (t.kind == 'HTTPRoute' || t.kind == 'Gateway'))"
+            }
+          ]
+        },
+        "tykOAS": {
+          "description": "TykOAS provides storage information about Tyk OAS",
+          "properties": {
+            "configmapRef": {
+              "description": "ConfigmapRef points at the ConfigMap storing the Tyk OAS document.\nRequired in standalone mode. Nil in Gateway API attachment mode\n(targetRefs set): the document is rendered from the attached\nobject instead.",
+              "properties": {
+                "keyName": {
+                  "description": "KeyName is the key of configmap in which Tyk OAS doc is stored",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name is the name of configmap",
+                  "type": "string"
+                },
+                "namespace": {
+                  "description": "Namespace is the namespace of configmap.\nIf Namespace is not provided, we assume that the ConfigMap is in the same\nnamespace as TykOasApiDefinition resource.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "keyName",
+                "name"
+              ],
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "upstreamRequestSigning": {
+          "description": "UpstreamRequestSigning configures HMAC-based request signing for upstream requests.\nWhen enabled, it ensures requests are signed before being sent to the upstream service using hmac-sha256 algorithm.",
+          "properties": {
+            "algorithm": {
+              "description": "Algorithm for request signing.\nFor Certificate, it can rsa-sha256.\nFor Secret, it can be any of hmac-sha1, hmac-sha256, hmac-sha384, hmac-sha512.",
+              "enum": [
+                "hmac-sha1",
+                "hmac-sha256",
+                "hmac-sha384",
+                "hmac-sha512",
+                "rsa-sha256"
+              ],
+              "type": "string"
+            },
+            "certificateRef": {
+              "description": "CertificateRef references the secret containing SSL Certificate.",
+              "type": "string"
+            },
+            "keyId": {
+              "description": "keyid is mandatory if algorithm is hmac type",
+              "type": "string"
+            },
+            "secretRef": {
+              "description": "SecretRef references HMAC secret",
+              "properties": {
+                "keyName": {
+                  "description": "KeyName is the key of secret in which Tyk OAS doc is stored",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name is the name of the secret",
+                  "type": "string"
+                },
+                "namespace": {
+                  "description": "Namespace is the namespace of secret.\nIf Namespace is not provided, we assume that the secret is in the same\nnamespace as TykOasApiDefinition resource.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "keyName",
+                "name"
+              ],
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "versioning": {
+          "description": "Versioning provides versioning information about this OAS API",
+          "properties": {
+            "default": {
+              "description": "Default contains the default version name if a request is issued without a version.",
+              "type": "string"
+            },
+            "enabled": {
+              "description": "Enabled is a boolean flag, if set to true it will enable versioning of the API.",
+              "type": "boolean"
+            },
+            "fallbackToDefault": {
+              "description": "FallbackToDefault specifies that the default version of the OAS API should be used if\nthe requested version does not exist.\"",
+              "type": "boolean"
+            },
+            "key": {
+              "description": "Key contains the name of the key to check for versioning information.",
+              "type": "string"
+            },
+            "location": {
+              "description": "Location contains versioning location information. It can be one of the following:\nheader, url-param, url.",
+              "enum": [
+                "header",
+                "url-param",
+                "url"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "description": "Name contains the name of the version.",
+              "type": "string"
+            },
+            "stripVersioningData": {
+              "description": "StripVersioningData if enabled, specifies that the API responses will be stripped of versioning data.",
+              "type": "boolean"
+            },
+            "urlVersioningPattern": {
+              "description": "UrlVersioningPattern configure with a regex that matches the versioning identifier format in your URLs.\nThis is essential when using stripVersioningData and fallbackToDefault with location=url.\"",
+              "type": "string"
+            },
+            "versions": {
+              "description": "Versions contains a list of versions that map to individual API IDs.",
+              "items": {
+                "description": "TykOASVersion represents each OAS API Definition used as a version.",
+                "properties": {
+                  "name": {
+                    "description": "Name contains the name of the referenced TykOasApiDefinition.",
+                    "type": "string"
+                  },
+                  "tykOasApiDefinitionRef": {
+                    "description": "TykOasApiDefinitionRef references a TykOasApiDefinition Name and Namespace.",
+                    "properties": {
+                      "name": {
+                        "description": "k8s resource name",
+                        "type": "string"
+                      },
+                      "namespace": {
+                        "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object",
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "tykOasApiDefinitionRef"
+                ],
+                "type": "object",
+                "additionalProperties": false
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "enabled"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tykOAS"
+      ],
+      "type": "object",
+      "x-kubernetes-validations": [
+        {
+          "message": "targetRefs cannot be added or removed after creation; delete and recreate the TykOasApiDefinition to change between standalone and attachment mode",
+          "rule": "(has(self.targetRefs) && size(self.targetRefs) > 0) == (has(oldSelf.targetRefs) && size(oldSelf.targetRefs) > 0)"
+        },
+        {
+          "message": "tykOAS.configmapRef is required when targetRefs is set: the attached document is the base layer the route merges",
+          "rule": "!(has(self.targetRefs) && size(self.targetRefs) > 0) || has(self.tykOAS.configmapRef)"
+        },
+        {
+          "message": "versioning cannot be combined with targetRefs: a versioned API has its own identity scheme that collides with the ids the route synthesizes",
+          "rule": "!(has(self.targetRefs) && size(self.targetRefs) > 0) || !has(self.versioning)"
+        }
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "TykOasApiDefinitionStatus defines the observed state of TykOasApiDefinition",
+      "properties": {
+        "attachment": {
+          "description": "Attachment reports the Gateway API objects this CR supplies the\nbase document for. It is set only in attachment mode, where the CR\nowns no API of its own: the route that targets it writes one API\nper path group, and every other status field here stays empty\nbecause nothing was synced. The shape mirrors spec.targetRefs, a\nlist, so lifting the one-target cap later needs no status schema\nchange.",
+          "items": {
+            "description": "AttachmentStatus identifies the object a TykOasApiDefinition is\nattached to.",
+            "properties": {
+              "kind": {
+                "description": "Kind is HTTPRoute or Gateway.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Name is the target's name. A LocalPolicyTargetReference carries no\nnamespace, so the target always lives beside this CR.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "name"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": "array",
+          "x-kubernetes-list-type": "atomic"
+        },
+        "certificatePinning": {
+          "description": "PinnedPublicKeys shows Tyk IDs of the all pinned public keys for each domain\nspecified in this particular TykOasApiDefinition.",
+          "items": {
+            "description": "PublicKeyStatus corresponds to the pinned public key details to be displayed in the status\nof the TykOasApiDefinition CR.",
+            "properties": {
+              "domain": {
+                "type": "string"
+              },
+              "publicKeys": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "domain",
+              "publicKeys"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": "array"
+        },
+        "conditions": {
+          "description": "Conditions is the shared condition list for this CR.\n\nEntries are keyed by Type, so several writers coexist as long as\neach owns its own types - meta.SetStatusCondition replaces the entry\nwith a matching Type and leaves every other entry alone. Two writers\nsharing one Type is the failure mode: they would overwrite each\nother every reconcile and the object would flap.\n\nTypes in use, and who owns them:\n\n\tAccepted - the attachment layer (reconcileAttached). Reports\n\t           whether this CR is the effective base layer for its\n\t           target. Set only in attachment mode; a standalone CR has\n\t           no Accepted condition, because nothing accepts it.\n\nAnything added later - a Synced condition for the Dashboard write,\nsay - takes a new Type and must not reuse Accepted.",
+          "items": {
+            "description": "Condition contains details for one aspect of the current state of this API Resource.",
+            "properties": {
+              "lastTransitionTime": {
+                "description": "lastTransitionTime is the last time the condition transitioned from one status to another.\nThis should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "message": {
+                "description": "message is a human readable message indicating details about the transition.\nThis may be an empty string.",
+                "maxLength": 32768,
+                "type": "string"
+              },
+              "observedGeneration": {
+                "description": "observedGeneration represents the .metadata.generation that the condition was set based upon.\nFor instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date\nwith respect to the current state of the instance.",
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "description": "reason contains a programmatic identifier indicating the reason for the condition's last transition.\nProducers of specific condition types may define expected values and meanings for this field,\nand whether the values are considered a guaranteed API.\nThe value should be a CamelCase string.\nThis field may not be empty.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the condition, one of True, False, Unknown.",
+                "enum": [
+                  "True",
+                  "False",
+                  "Unknown"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "type of condition in CamelCase or in foo.example.com/CamelCase.",
+                "maxLength": 316,
+                "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lastTransitionTime",
+              "message",
+              "reason",
+              "status",
+              "type"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": "array",
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "domain": {
+          "description": "DomainStatus shows Tyk IDs of the certificates used for a particular domain\nspecified in this particular TykOasApiDefinition.",
+          "properties": {
+            "certificates": {
+              "description": "Certificates corresponds to Tyk IDs of the certificates that are uploaded to Tyk.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "name": {
+              "description": "Name corresponds to the name of the domain.",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "enabled": {
+          "description": "Enabled represents if API is enabled or not",
+          "type": "boolean"
+        },
+        "governancePreflight": {
+          "description": "GovernancePreflight holds the result of the last sandbox preflight evaluation.",
+          "properties": {
+            "blocking": {
+              "description": "Blocking is true when this spec would be denied admission today \u2014 a\nmatching block ruleset has error-level findings. The reconciler records\nit but never enforces it; enforcement happens in the admission webhook.",
+              "type": "boolean"
+            },
+            "effectiveAction": {
+              "description": "EffectiveAction is the strictest action among rulesets with error-level findings.",
+              "enum": [
+                "none",
+                "warn",
+                "block"
+              ],
+              "type": "string"
+            },
+            "errorCount": {
+              "description": "ErrorCount is the number of error-severity (severity=0) violations.",
+              "type": "integer"
+            },
+            "evaluatedAt": {
+              "description": "EvaluatedAt is when the preflight was last run.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "hintCount": {
+              "description": "HintCount is the number of hint-severity (severity=3) violations.",
+              "type": "integer"
+            },
+            "infoCount": {
+              "description": "InfoCount is the number of info-severity (severity=2) violations.",
+              "type": "integer"
+            },
+            "message": {
+              "description": "Message is a human-readable explanation shown in kubectl describe and Events.",
+              "type": "string"
+            },
+            "sourceHash": {
+              "description": "SourceHash is the hash of the resolved OAS candidate sent to the sandbox.\nIf SourceHash matches the current OAS candidate the preflight result is\ncurrent and the sandbox call can be skipped on the next reconcile.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Status is the preflight outcome.",
+              "enum": [
+                "passed",
+                "warned",
+                "blocked",
+                "error",
+                "skipped"
+              ],
+              "type": "string"
+            },
+            "warnCount": {
+              "description": "WarnCount is the number of warn-severity (severity=1) violations.",
+              "type": "integer"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "id": {
+          "description": "ID is the unique identifier of the API within Tyk.",
+          "type": "string"
+        },
+        "ingressTemplate": {
+          "description": "IngressTemplate shows whether this CR is used as Ingress Template or not.",
+          "type": "boolean"
+        },
+        "latestCRDSpecHash": {
+          "description": "LatestCRDSpecHash stores the hash of TykOasApiDefinition CR created on K8s. This information is updated after\ncreating or updating the TykOasApiDefinition. It is useful for Operator to understand the need for\nrunning update operation or not. If there is a change in latestCRDSpecHash as well as latestTykSpecHash,\nOperator runs update logic and updates resources on Tyk Gateway or Tyk Dashboard.",
+          "type": "string"
+        },
+        "latestConfigMapHash": {
+          "description": "LatestConfigMapHash stores the hash of ConfigMap that is being used by TykOasApiDefinition.",
+          "type": "string"
+        },
+        "latestOwnershipHash": {
+          "description": "LatestOwnershipHash stores the hash of the last ownership assignment applied to the OAS API.",
+          "type": "string"
+        },
+        "latestTransaction": {
+          "description": "LatestTransaction provides status information about the last reconciliation.",
+          "properties": {
+            "error": {
+              "description": "Error corresponds to the error happened on Tyk API level, if any.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Status corresponds to the status of the last transaction.",
+              "type": "string"
+            },
+            "time": {
+              "description": "Time corresponds to the time of last transaction.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        },
+        "latestTykSpecHash": {
+          "description": "LatestTykSpecHash stores the hash of OAS API Definition created on Tyk. This information is updated after\ncreating or updating the TykOasApiDefinition. It is useful for Operator to understand the need for\nrunning update operation or not. If there is a change in latestTykSpecHash as well as latestCRDSpecHash,\nOperator runs update logic and updates resources on Tyk Gateway or Tyk Dashboard.",
+          "type": "string"
+        },
+        "linkedByPolicies": {
+          "description": "LinkedByPolicies is a list policies that references this OAS API Definition.",
+          "items": {
+            "properties": {
+              "name": {
+                "description": "k8s resource name",
+                "type": "string"
+              },
+              "namespace": {
+                "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": "array"
+        },
+        "listenPath": {
+          "description": "ListenPath is the base path on Tyk to which requests for this API will be sent.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the name of the OAS API within Tyk.",
+          "type": "string"
+        },
+        "targetURL": {
+          "description": "TargetURL is the upstream address to which requests will be proxied.",
+          "type": "string"
+        },
+        "versioningStatus": {
+          "description": "VersioningStatus shows the status of a Versioned TykOasAPIDefinition.",
+          "properties": {
+            "baseAPIVersionContextRef": {
+              "description": "BaseAPIVersionContextRef specifies the namespace and name of the\nBase API a versioned API is linked to.",
+              "properties": {
+                "name": {
+                  "description": "k8s resource name",
+                  "type": "string"
+                },
+                "namespace": {
+                  "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object",
+              "additionalProperties": false
+            },
+            "isDefaultVersion": {
+              "description": "IsDefaultVersion specifies if the OAS API is the default  Version.",
+              "type": "boolean"
+            },
+            "isVersionedAPI": {
+              "description": "IsVersionedAPI indicates if the API is versioned.",
+              "type": "boolean"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "type": "object"
+}

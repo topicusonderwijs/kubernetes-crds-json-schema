@@ -2,8 +2,10 @@
 
 tmp_dir=$(mktemp -d)
 trap 'rm -rf -- "$tmp_dir"' EXIT
+schema_dir="$tmp_dir/schemas"
+mkdir -p "$schema_dir"
 
-OPENAPI2JSONSCHEMABIN="docker run -i -u $(id -u ${USER}):$(id -g ${USER}) -v ${tmp_dir}:/crds -v ${PWD}/standalone:/out/schemas openapi2jsonschema:latest"
+OPENAPI2JSONSCHEMABIN="docker run -i -u $(id -u ${USER}):$(id -g ${USER}) -v ${tmp_dir}:/crds -v ${schema_dir}:/out/schemas openapi2jsonschema:latest"
 
 # Upstreams sometimes tag a pre-release (e.g. v1.19.2-rc.2) without marking it as such, or even mark it as
 # 'latest'. Treat tags with a pre-release suffix as pre-releases regardless of the GitHub flags.
@@ -70,9 +72,19 @@ trident_tag=$(get_latest_release "NetApp/trident")
 schemas+=( "https://raw.githubusercontent.com/NetApp/trident/$trident_tag/helm/trident-operator/crds/tridentorchestrators.yaml" )
 schemas+=( "https://raw.githubusercontent.com/NetApp/trident/$trident_tag/helm/trident-operator/crds/tridentconfigurators.yaml" )
 trident_resource_dir="$tmp_dir/NetApp/trident/resource-crds"
-(cd ./scripts && go run . "$trident_tag" "$trident_resource_dir")
+(cd ./.scripts && go run . "$trident_tag" "$trident_resource_dir")
 for f in "$trident_resource_dir/"*.yaml; do
   schemas+=( "/crds/NetApp/trident/resource-crds/$(basename "$f")" )
 done
 
 $OPENAPI2JSONSCHEMABIN ${schemas[@]}
+
+# The converter writes <group>_<kind>_<version>.json. Publish every schema twice:
+#   <group>/<kind>_<version>.json                               same layout as datreeio/CRDs-catalog
+#   standalone/<kind>-<first label of group>-<version>.json     flat layout, kept for backwards compatibility
+for f in "$schema_dir"/*.json; do
+  IFS=_ read -r group kind version <<< "$(basename "$f" .json)"
+  mkdir -p "$group"
+  cp "$f" "$group/${kind}_${version}.json"
+  cp "$f" "standalone/${kind}-${group%%.*}-${version}.json"
+done
