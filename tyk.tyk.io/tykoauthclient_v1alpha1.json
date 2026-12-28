@@ -1,0 +1,180 @@
+{
+  "description": "TykOAuthClient is the Schema for the tykoauthclients API",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "TykOAuthClientSpec defines the desired state of TykOAuthClient.",
+      "properties": {
+        "apiRef": {
+          "description": "APIRef references the OAuth2-enabled ApiDefinition or TykOasApiDefinition the\nclient is bound to, by metadata.name; it is resolved to the API's Tyk api_id.\nRequired, and must live in the same namespace as the TykOAuthClient.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "clientID": {
+          "description": "ClientID is a custom (bring-your-own) client_id. Immutable once set. When\nempty, Tyk generates the client_id.",
+          "type": "string"
+        },
+        "contextRef": {
+          "description": "Context specifies namespace/name of the OperatorContext object used for\nreconciling this TykOAuthClient. It defaults to the TykOAuthClient's own\nnamespace; an OperatorContext in another namespace may only be referenced\nwhen it opts in with the label tyk.tyk.io/allow-cross-namespace: \"true\". The\nreference is immutable; create a new client to target another backend context.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "credentialSecretRef": {
+          "description": "CredentialSecretRef references a Secret holding the user-supplied\nclient_secret. Must be in the same namespace as the TykOAuthClient. When\nempty, Tyk generates the secret.\n\nThe client_secret is honoured only at CREATE. Tyk ignores a submitted\nclient_secret on update (both the Gateway's updateOauthClient and the\nDashboard, which proxies to it, reuse the stored secret), so rotating the\nreferenced Secret does NOT change the live client's secret - the operator\nemits a Warning \"BYOSecretRotationIgnored\" event when it detects this. To\nchange the secret, delete and re-apply the TykOAuthClient.",
+          "properties": {
+            "keyName": {
+              "description": "KeyName is the key of secret in which Tyk OAS doc is stored",
+              "type": "string"
+            },
+            "name": {
+              "description": "Name is the name of the secret",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "Namespace is the namespace of secret.\nIf Namespace is not provided, we assume that the secret is in the same\nnamespace as TykOasApiDefinition resource.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "keyName",
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "description": {
+          "description": "Description is a human-readable description of the client.",
+          "type": "string"
+        },
+        "metaData": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "MetaData is arbitrary metadata stamped onto sessions issued for the client.",
+          "type": "object"
+        },
+        "policyRef": {
+          "description": "PolicyRef references a SecurityPolicy applied to tokens issued for this\nclient; it is resolved to the policy's pol_id. Optional, same-namespace.\nBe aware that the client_credentials grant requires a policy: the gateway\nbuilds each token's session from the client's policy, so a client\nprovisioned without one reports Successful but every client_credentials\ntoken request fails with server_error (verified on Tyk Pro 5.8.14).\n\nChanging policyRef to a different policy on an already-provisioned client is\nnot free: Tyk invalidates every live access token issued for this client the\nmoment the policy binding changes (gateway invalidateTokens). The operator\nemits a Normal \"PolicyChanged\" event when a reconcile changes the resolved\npolicy so the blast radius is visible in `kubectl describe`.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "redirectURI": {
+          "description": "RedirectURI is the allowed OAuth redirect URI. Optional, but the\nclient_credentials grant needs one: the Gateway refuses every token\ngrant while it is empty. If set, it must be a valid absolute URL.",
+          "type": "string"
+        },
+        "writeToSecretRef": {
+          "description": "WriteToSecretRef names the operator-owned Secret the resulting client_id and\nclient_secret are written to. Must be in the same namespace as the\nTykOAuthClient. Defaults to <name>-tyk-oauth.",
+          "properties": {
+            "name": {
+              "description": "k8s resource name",
+              "type": "string"
+            },
+            "namespace": {
+              "description": "The k8s namespace of the resource being targeted. When omitted this will be\nset to the namespace of the object that is being reconciled.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "apiRef"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "TykOAuthClientStatus defines the observed state of TykOAuthClient.\n\nThe client_secret is deliberately absent: it is the sensitive half of the\ncredential and is only ever written to the owned output Secret. The client_id\nis public and safe to publish here.",
+      "properties": {
+        "apiID": {
+          "description": "APIID is the Tyk api_id the client was provisioned against, recorded at sync.\nIt is the authoritative delete address: deleting the referenced API does NOT\nremove its OAuth clients from Tyk, so on a GitOps prune where the API CR is\ngone this recorded id is what lets the revoke still reach the client (without\nit the client_id/client_secret survive orphaned in Redis). It is public and\nsafe to record.",
+          "type": "string"
+        },
+        "clientID": {
+          "description": "ClientID is the OAuth client_id the client is addressed by. It is public and\nsafe to record; the client_secret never reaches status.",
+          "type": "string"
+        },
+        "latestCRDSpecHash": {
+          "description": "LatestCRDSpecHash is the hash of the normalized spec last synced to Tyk.",
+          "type": "string"
+        },
+        "latestTransaction": {
+          "description": "LatestTransaction provides status information about the last reconciliation.",
+          "properties": {
+            "error": {
+              "description": "Error corresponds to the error happened on Tyk API level, if any.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Status corresponds to the status of the last transaction.",
+              "type": "string"
+            },
+            "time": {
+              "description": "Time corresponds to the time of last transaction.",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "type": "object"
+}

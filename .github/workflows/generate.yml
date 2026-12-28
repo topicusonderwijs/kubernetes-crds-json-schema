@@ -16,10 +16,11 @@ jobs:
         run: docker build . --file Dockerfile --tag openapi2jsonschema:latest
 
       - name: Delete folders to regenerate
-        run: "rm -rf standalone/*"
+        # API groups always contain a dot, so ./*.*/ matches only the group directories
+        run: rm -rf standalone/* ./*.*/
 
       - name: Generate
-        run: make gen && date > standalone/.last_synced.txt
+        run: make gen && date > .last_synced.txt
         env:
           GITHUB_TOKEN: ${{ secrets.INFRABOT_TOKEN }}
 
